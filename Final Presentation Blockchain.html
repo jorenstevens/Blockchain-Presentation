@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blockchain: The Infrastructure of Trust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --indigo:      #1B1464;
+  --indigo-mid:  #2D2380;
+  --indigo-pale: #ECEAF8;
+  --gold:        #C9A227;
+  --gold-light:  #DDB84A;
+  --gold-pale:   #FDF7E8;
+  --white:       #FFFFFF;
+  --off:         #F7F6FB;
+  --ink:         #1A1630;
+  --muted:       #6E6B8A;
+  --border:      #E2DFF2;
+  --red:         #B03A2E;
+  --red-pale:    #FDF3F2;
+  --orange:      #CA6F1E;
+  --purple:      #6C3483;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Crimson Pro',Georgia,serif; background:#ECEAF8; color:var(--ink); overflow:hidden; height:100vh; width:100vw; }
+#deck { width:100vw; height:100vh; position:relative; }
+
+.slide {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding:40px 58px 64px;
+  background:var(--white);
+  opacity:0; pointer-events:none;
+  transition:opacity 0.4s ease;
+}
+.slide.active { opacity:1; pointer-events:all; }
+.slide::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; background:linear-gradient(90deg,var(--indigo),var(--gold)); }
+.slide::after  { content:''; position:absolute; top:5px; left:0; bottom:0; width:4px; background:linear-gradient(180deg,var(--indigo),var(--gold-light)); }
+
+/* section stripe at top-left corner */
+.sec-tag {
+  position:absolute; top:14px; left:16px;
+  font-family:'JetBrains Mono',monospace; font-size:0.52rem; letter-spacing:0.18em;
+  text-transform:uppercase; padding:2px 9px; border-radius:10px; color:var(--white);
+}
+.sec-tag.s1 { background:var(--indigo); }
+.sec-tag.s2 { background:#1565C0; }
+.sec-tag.s3 { background:#1E8449; }
+.sec-tag.s4 { background:var(--orange); }
+.sec-tag.s5 { background:var(--purple); }
+.sec-tag.sc { background:var(--gold); color:var(--ink); }
+
+.badge { position:absolute; top:15px; right:20px; font-family:'JetBrains Mono',monospace; font-size:0.58rem; letter-spacing:0.2em; color:var(--muted); }
+.label { font-family:'JetBrains Mono',monospace; font-size:0.58rem; letter-spacing:0.28em; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
+
+.orn { display:flex; align-items:center; gap:9px; margin:7px 0; width:100%; max-width:440px; }
+.orn-l   { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold)); }
+.orn-l.r { background:linear-gradient(90deg,var(--gold),transparent); }
+.orn-d   { color:var(--gold); font-size:0.62rem; letter-spacing:0.3em; }
+
+h1 { font-family:'Cinzel',serif; font-size:clamp(1.9rem,3.6vw,3.2rem); font-weight:700; color:var(--indigo); text-align:center; line-height:1.1; letter-spacing:0.04em; }
+h2 { font-family:'Cinzel',serif; font-size:clamp(1.1rem,2vw,1.7rem); font-weight:600; color:var(--indigo); text-align:center; letter-spacing:0.03em; margin-bottom:4px; }
+h3 { font-family:'Cinzel',serif; font-size:0.82rem; font-weight:600; color:var(--indigo-mid); margin-bottom:3px; letter-spacing:0.02em; }
+.sub { font-family:'Crimson Pro',serif; font-size:clamp(0.9rem,1.5vw,1.18rem); font-style:italic; color:var(--muted); text-align:center; max-width:680px; line-height:1.6; }
+p { font-size:clamp(0.78rem,1.2vw,0.93rem); line-height:1.68; color:#3A3660; }
+.src { font-size:0.65rem; color:var(--muted); font-style:italic; text-align:center; margin-top:6px; max-width:960px; width:100%; }
+
+.grid { display:grid; gap:11px; width:100%; max-width:980px; }
+.grid.c2 { grid-template-columns:1fr 1fr; }
+.grid.c3 { grid-template-columns:1fr 1fr 1fr; }
+.grid.c4 { grid-template-columns:1fr 1fr 1fr 1fr; }
+
+.card { background:var(--off); border:1px solid var(--border); border-top:3px solid var(--indigo); border-radius:5px; padding:13px 15px; }
+.card.g  { border-top-color:var(--gold); }
+.card.r  { border-top-color:var(--red); background:var(--red-pale); }
+.card.r h3 { color:var(--red); } .card.r p { color:#5D2E2A; }
+.card.b  { border-top-color:#1565C0; }
+.card.gr { border-top-color:#1E8449; }
+.card.o  { border-top-color:var(--orange); }
+.card.pu { border-top-color:var(--purple); }
+
+.ic { font-size:1.2rem; margin-bottom:4px; display:block; }
+
+.ring { width:96px; height:96px; border-radius:50%; border:2px solid var(--indigo); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; background:var(--indigo-pale); }
+.ring span { font-size:2.5rem; }
+
+.stats { display:flex; gap:10px; width:100%; max-width:920px; margin-bottom:11px; }
+.stat { flex:1; background:var(--indigo-pale); border:1px solid var(--border); border-top:3px solid var(--indigo); border-radius:4px; padding:10px 12px; text-align:center; }
+.stat-n { font-family:'Cinzel',serif; font-size:1.4rem; color:var(--indigo); font-weight:700; }
+.stat-l { font-size:0.65rem; color:var(--muted); margin-top:2px; line-height:1.3; }
+
+.flow { display:flex; align-items:stretch; gap:0; width:100%; max-width:960px; margin:10px 0; }
+.fbox { flex:1; background:var(--off); border:1px solid var(--border); border-top:3px solid var(--indigo); border-radius:4px; padding:10px 12px; text-align:center; }
+.fbox.g { border-top-color:var(--gold); }
+.fbox h3 { font-size:0.74rem; text-align:center; margin-bottom:2px; }
+.fbox p  { font-size:0.7rem; color:var(--muted); text-align:center; line-height:1.38; }
+.farrow  { display:flex; align-items:center; padding:0 5px; color:var(--gold); font-size:0.95rem; flex-shrink:0; }
+
+.anbox { background:var(--indigo-pale); border:1px solid var(--border); border-left:4px solid var(--indigo-mid); border-radius:4px; padding:9px 15px; max-width:960px; width:100%; }
+.anbox .anl { font-family:'JetBrains Mono',monospace; font-size:0.55rem; letter-spacing:0.18em; color:var(--indigo-mid); text-transform:uppercase; margin-bottom:2px; }
+.anbox p { color:var(--indigo-mid); font-size:0.86rem; font-style:italic; }
+
+.verse { border-left:3px solid var(--gold); background:var(--gold-pale); padding:10px 16px; margin:8px 0; border-radius:0 4px 4px 0; max-width:960px; width:100%; }
+.verse p { font-style:italic; color:var(--indigo-mid); font-size:0.9rem; line-height:1.6; }
+.vref { font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--gold); letter-spacing:0.1em; display:block; margin-top:3px; }
+
+.ind { background:var(--off); border:1px solid var(--border); border-radius:5px; padding:12px 14px; position:relative; overflow:hidden; }
+.ind::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.ind.sc::before  { background:#E67E22; } .ind.sc  .ilbl { color:#E67E22; }
+.ind.hc::before  { background:#1E8449; } .ind.hc  .ilbl { color:#1E8449; }
+.ind.re::before  { background:#1A5276; } .ind.re  .ilbl { color:#1A5276; }
+.ind.gov::before { background:#6C3483; } .ind.gov .ilbl { color:#6C3483; }
+.ind.en::before  { background:#CA6F1E; } .ind.en  .ilbl { color:#CA6F1E; }
+.ind.ai::before  { background:#1B1464; } .ind.ai  .ilbl { color:#1B1464; }
+.ilbl { font-family:'JetBrains Mono',monospace; font-size:0.52rem; letter-spacing:0.13em; text-transform:uppercase; margin-bottom:3px; }
+
+.twocol { display:grid; grid-template-columns:1fr 1fr; gap:11px; width:100%; max-width:960px; }
+
+.rlist { width:100%; max-width:900px; display:flex; flex-direction:column; gap:6px; }
+.ritem { display:flex; gap:11px; align-items:flex-start; background:var(--off); border:1px solid var(--border); border-left:3px solid var(--indigo); border-radius:4px; padding:8px 13px; }
+.ritem.g { border-left-color:var(--gold); }
+.rtype { font-family:'JetBrains Mono',monospace; font-size:0.5rem; letter-spacing:0.08em; color:var(--white); background:var(--indigo); border-radius:3px; padding:2px 6px; white-space:nowrap; align-self:flex-start; margin-top:2px; }
+.rtype.g { background:var(--gold); }
+.rct h3 { font-size:0.79rem; margin-bottom:1px; color:var(--indigo-mid); }
+.rct p  { font-size:0.72rem; color:var(--muted); line-height:1.4; }
+
+/* section divider slide */
+.sec-hero {
+  width:100%; max-width:560px; text-align:center;
+  border:1px solid var(--border); border-radius:8px;
+  padding:28px 36px; background:var(--off); position:relative; overflow:hidden;
+}
+.sec-hero::before { content:''; position:absolute; top:0;left:0;right:0;height:4px; }
+.sec-hero.s1::before { background:linear-gradient(90deg,var(--indigo),#5C6BC0); }
+.sec-hero.s2::before { background:linear-gradient(90deg,#1565C0,#42A5F5); }
+.sec-hero.s3::before { background:linear-gradient(90deg,#1E8449,#58D68D); }
+.sec-hero.s4::before { background:linear-gradient(90deg,var(--orange),#F8C471); }
+.sec-hero.s5::before { background:linear-gradient(90deg,var(--purple),#BB8FCE); }
+.sec-num { font-family:'Cinzel',serif; font-size:3.5rem; font-weight:700; line-height:1; margin-bottom:8px; }
+.s1 .sec-num { color:var(--indigo); }
+.s2 .sec-num { color:#1565C0; }
+.s3 .sec-num { color:#1E8449; }
+.s4 .sec-num { color:var(--orange); }
+.s5 .sec-num { color:var(--purple); }
+.sec-title { font-family:'Cinzel',serif; font-size:1.3rem; font-weight:600; color:var(--ink); margin-bottom:6px; }
+.sec-desc { font-size:0.9rem; font-style:italic; color:var(--muted); line-height:1.55; }
+
+#nav { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:7px; z-index:100; background:var(--indigo); border:1px solid rgba(201,162,39,0.3); border-radius:28px; padding:4px 11px; }
+#nav button { font-family:'JetBrains Mono',monospace; font-size:0.5rem; letter-spacing:0.08em; background:none; border:1px solid rgba(201,162,39,0.32); color:var(--gold-light); padding:3px 9px; border-radius:11px; cursor:pointer; transition:all 0.2s; }
+#nav button:hover { background:rgba(201,162,39,0.1); }
+#nav button:disabled { opacity:0.2; cursor:default; }
+#ctr { font-family:'JetBrains Mono',monospace; font-size:0.52rem; color:rgba(255,255,255,0.38); letter-spacing:0.08em; min-width:38px; text-align:center; }
+#pbar { position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,var(--indigo),var(--gold)); transition:width 0.4s; z-index:200; }
+</style>
+</head>
+<body>
+<div id="pbar"></div>
+<div id="deck">
+
+<!-- ══════════════════════════════════════════
+  01  TITLE
+══════════════════════════════════════════ -->
+<div class="slide active">
+  <div class="badge">01 / 13</div>
+  <div class="ring"><span>⛓</span></div>
+  <div class="label">A Research-Backed Presentation</div>
+  <h1>Blockchain</h1>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦ ✦ ✦</span><div class="orn-l r"></div></div>
+  <p class="sub" style="margin-bottom:18px;">The Infrastructure of Trust<br><em>Technology · Real-World Applications · Faith</em></p>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+    <span style="background:var(--indigo-pale);border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--indigo-mid);">I · What Is It?</span>
+    <span style="background:var(--indigo-pale);border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--indigo-mid);">II · How It Works</span>
+    <span style="background:var(--indigo-pale);border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--indigo-mid);">III · Applications Today</span>
+    <span style="background:var(--indigo-pale);border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--indigo-mid);">IV · Future Applications</span>
+    <span style="background:var(--gold-pale);border:1px solid #E8D5A3;border-radius:20px;padding:4px 13px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--gold);">V · Theological Implications</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  02  WHAT IS BLOCKCHAIN — DEFINITION
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s1">I · What Is It?</div>
+  <div class="badge">02 / 13</div>
+  <div class="label">Section I · Defining Blockchain</div>
+  <h2>A Shared, Permanent Record — For Anything</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="anbox" style="margin-bottom:13px;">
+    <div class="anl">💡 Analogy</div>
+    <p>Think of blockchain like a Google Doc shared with thousands of people simultaneously — where no one, not even the creator, can delete or edit what's already been written. Every entry is permanent, visible to all, and verified by the group.</p>
+  </div>
+
+  <div class="grid c3" style="max-width:880px;">
+    <div class="card b">
+      <span class="ic">📖</span>
+      <h3>Shared Ledger</h3>
+      <p>Thousands of computers hold identical copies simultaneously. No central owner, no single server, no single point of failure or control.</p>
+    </div>
+    <div class="card g">
+      <span class="ic">🔒</span>
+      <h3>Immutable</h3>
+      <p>Once written, a record cannot be changed or deleted — by anyone, ever. Like ink that can never be erased.</p>
+    </div>
+    <div class="card b">
+      <span class="ic">🌐</span>
+      <h3>Decentralised</h3>
+      <p>No bank, government, or company controls it. Rules enforced by mathematics and collective agreement — not by authority.</p>
+    </div>
+  </div>
+
+  <p class="src" style="margin-top:10px;">⚠️ <strong>Blockchain ≠ Cryptocurrency.</strong> Crypto is ONE application. The technology applies to healthcare, supply chains, identity, government, real estate, and more.</p>
+  <p class="src">Source: Nakamoto, S. (2008). <em>Bitcoin: A Peer-to-Peer Electronic Cash System.</em> bitcoin.org</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  03  WHAT IS BLOCKCHAIN — ORIGINS & SCOPE
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s1">I · What Is It?</div>
+  <div class="badge">03 / 13</div>
+  <div class="label">Section I · Origins</div>
+  <h2>Born From Crisis — A New Kind of Trust</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="grid c2" style="max-width:880px;margin-top:8px;">
+    <div class="card b">
+      <h3>📜 Satoshi Nakamoto — Oct 2008</h3>
+      <p>During the global financial crisis, an anonymous figure published the Bitcoin whitepaper — proposing digital exchange with no intermediary. The genesis block embedded the headline: <em>"Chancellor on brink of second bailout for banks."</em> A deliberate statement of intent.</p>
+    </div>
+    <div class="card g">
+      <h3>⚙️ Ethereum & Smart Contracts — 2015</h3>
+      <p>Vitalik Buterin extended blockchain with programmable logic — code that executes automatically when conditions are met. This transformed blockchain from a payment system into a general-purpose trust infrastructure applicable to any industry.</p>
+    </div>
+    <div class="card g">
+      <h3>🔑 The Double-Spend Breakthrough</h3>
+      <p>Before blockchain, digital information could be copied infinitely. Blockchain solved this — making any digital record <em>unique and verifiable</em> without a central authority. For the first time, digital scarcity was possible: the same record cannot exist in two places at once.</p>
+    </div>
+    <div class="card b">
+      <h3>🏗️ A Platform, Not Just a Currency</h3>
+      <p>Just as the internet is the infrastructure underneath websites, email, and streaming — blockchain is infrastructure underneath a new generation of applications. Cryptocurrency was the first. It will not be the last.</p>
+    </div>
+  </div>
+
+  <p class="src">Sources: Nakamoto (2008); Buterin, V. (2014). <em>Ethereum White Paper</em>; Casey & Vigna (2018). <em>The Truth Machine.</em> St. Martin's Press.</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  04  HOW IT WORKS — MECHANICS
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s2">II · How It Works</div>
+  <div class="badge">04 / 13</div>
+  <div class="label">Section II · The Mechanics</div>
+  <h2>Blocks, Chains & Consensus</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="anbox" style="margin-bottom:12px;">
+    <div class="anl">💡 Analogy</div>
+    <p>A shared spreadsheet thousands of people maintain simultaneously. Rows can only be added, never deleted. Every row contains a fingerprint of the row before it — so any tampering is instantly visible to the entire network.</p>
+  </div>
+
+  <div class="grid c3" style="max-width:900px;margin-bottom:12px;">
+    <div class="card b">
+      <span class="ic">🧱</span>
+      <h3>Blocks</h3>
+      <p>Each block holds a batch of records, a timestamp, and a cryptographic hash — a unique fingerprint. Even the smallest data change produces a completely different hash.</p>
+    </div>
+    <div class="card g">
+      <span class="ic">🔗</span>
+      <h3>The Chain</h3>
+      <p>Each block contains the hash of the block before it — linking the entire history. Alter one block, and every subsequent block breaks. Tampering is immediately detectable by the whole network.</p>
+    </div>
+    <div class="card b">
+      <span class="ic">🗳️</span>
+      <h3>Consensus</h3>
+      <p>No manager decides what's valid. Thousands of computers vote independently. Proof of Work (Bitcoin) or Proof of Stake (Ethereum) — dishonesty is made economically ruinous.</p>
+    </div>
+  </div>
+  <p class="src">Sources: Antonopoulos, A. (2017). <em>Mastering Bitcoin</em> (2nd ed.). O'Reilly.; Narayanan et al. (2016). <em>Bitcoin and Cryptocurrency Technologies.</em> Princeton.</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  05  HOW IT WORKS — VIDEO + FLOW RECAP
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s2">II · How It Works</div>
+  <div class="badge">05 / 13</div>
+  <div class="label">Section II · Visual Explainer</div>
+  <h2>See It in Action</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <!-- clickable video link -->
+  <a href="https://www.youtube.com/watch?v=yubzJw0uiE4" target="_blank" rel="noopener noreferrer" style="text-decoration:none;width:100%;max-width:620px;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;gap:18px;background:var(--off);border:2px solid var(--border);border-left:5px solid var(--indigo);border-radius:8px;padding:16px 22px;cursor:pointer;transition:box-shadow 0.2s,border-color 0.2s;" onmouseover="this.style.boxShadow='0 4px 18px rgba(27,20,100,0.13)';this.style.borderColor='var(--gold)'" onmouseout="this.style.boxShadow='none';this.style.borderColor='var(--border)'">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--indigo);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span style="color:#fff;font-size:1.3rem;margin-left:3px;">▶</span>
+      </div>
+      <div>
+        <div style="font-family:'Cinzel',serif;font-size:0.92rem;font-weight:600;color:var(--indigo);margin-bottom:3px;">"Blockchain — Simply Explained"</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--muted);margin-bottom:5px;">⏱ 2 min 37 sec · Lisk on YouTube · Beginner-friendly</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.57rem;letter-spacing:0.08em;color:var(--gold);text-decoration:underline;">youtube.com/watch?v=yubzJw0uiE4 ↗</div>
+      </div>
+    </div>
+  </a>
+
+  <!-- post-video flow recap -->
+  <div class="anbox" style="margin-bottom:13px;">
+    <div class="anl">📋 What just happened in the video — How a block gets added</div>
+    <p>A transaction is broadcast to the network → thousands of nodes independently verify it is valid → verified transactions are bundled into a block with a unique hash → the block is appended to the chain permanently, linked to every block before it.</p>
+  </div>
+
+  <div class="flow">
+    <div class="fbox"><h3>📡 Broadcast</h3><p>User submits a record to the network</p></div>
+    <div class="farrow">→</div>
+    <div class="fbox g"><h3>✅ Verify</h3><p>1,000s of nodes independently confirm validity</p></div>
+    <div class="farrow">→</div>
+    <div class="fbox"><h3>🧱 Bundle</h3><p>Valid records grouped into a block with unique hash</p></div>
+    <div class="farrow">→</div>
+    <div class="fbox g"><h3>🔗 Append</h3><p>Block added permanently — public &amp; immutable forever</p></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  06  CURRENT COMMERCIAL APPLICATIONS — I
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s3">III · Applications Today</div>
+  <div class="badge">06 / 13</div>
+  <div class="label">Section III · Current Commercial Applications</div>
+  <h2>Already Deployed — Far Beyond Crypto</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n">$67B</div><div class="stat-l">Blockchain market size (2023)</div></div>
+    <div class="stat"><div class="stat-n">2.2s</div><div class="stat-l">Walmart food traceability (was 7 days)</div></div>
+    <div class="stat"><div class="stat-n">130+</div><div class="stat-l">Countries exploring CBDCs</div></div>
+    <div class="stat"><div class="stat-n">$1B+</div><div class="stat-l">JPMorgan Onyx daily settlements</div></div>
+  </div>
+
+  <div class="grid c2" style="max-width:900px;">
+    <div class="ind sc">
+      <div class="ilbl">📦 Supply Chain</div>
+      <h3>Walmart + IBM Food Trust · Maersk</h3>
+      <p>Produce traced from farm to shelf in 2.2 seconds. Maersk tracks 800+ shipping routes on-chain. De Beers verifies every diamond's ethical origin. Contamination, fraud, and counterfeiting are eliminated structurally.</p>
+    </div>
+    <div class="ind hc">
+      <div class="ilbl">🏥 Healthcare</div>
+      <h3>MIT MedRec · MediLedger · Pfizer</h3>
+      <p>Portable patient records accessible by any authorised provider. MediLedger verifies drug authenticity across US pharma distributors. Pfizer pilots blockchain for clinical trial data integrity.</p>
+    </div>
+    <div class="ind gov">
+      <div class="ilbl">🏛️ Government & Identity</div>
+      <h3>Estonia · Sierra Leone · West Virginia</h3>
+      <p>Estonia's entire digital government runs on blockchain. Sierra Leone verified 2018 election results on-chain. West Virginia deployed blockchain voting for overseas military. Dubai committed to 100% of government documents on-chain.</p>
+    </div>
+    <div class="ind re">
+      <div class="ilbl">🏠 Real Estate & Finance</div>
+      <h3>Sweden · Georgia · JPMorgan Onyx</h3>
+      <p>Property title transfers recorded on-chain in Sweden and Georgia — weeks compressed to hours, fraud structurally eliminated. JPMorgan's Onyx processes $1B+ in interbank settlements daily on blockchain.</p>
+    </div>
+  </div>
+  <p class="src">Sources: IBM Food Trust (2020); e-Estonia.com; MarketsandMarkets (2023); Sweden Lantmäteriet (2017); JPMorgan Onyx (2023); BIS CBDC Tracker (2024).</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  07  CURRENT COMMERCIAL APPLICATIONS — II
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s3">III · Applications Today</div>
+  <div class="badge">07 / 13</div>
+  <div class="label">Section III · Smart Contracts & Digital Ownership</div>
+  <h2>The Business Engine — Smart Contracts</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="anbox" style="margin-bottom:12px;">
+    <div class="anl">💡 What is a Smart Contract?</div>
+    <p>Code that lives on the blockchain and executes automatically when conditions are met — no lawyer, no intermediary, no delay. Like a vending machine: the right input automatically produces the output.</p>
+  </div>
+
+  <div class="grid c2" style="max-width:900px;">
+    <div class="card g">
+      <span class="ic">📋</span>
+      <h3>Insurance — Etherisc</h3>
+      <p>Flight delayed 2+ hours? Smart contract detects it via live data, pays your claim automatically — no form, no call centre, no waiting. The condition was met. The code ran. Done.</p>
+    </div>
+    <div class="card b">
+      <span class="ic">🏠</span>
+      <h3>Real Estate Closing</h3>
+      <p>Payment, title transfer, and registration execute simultaneously when conditions verify on-chain. A 6-week process becomes same-day. Live in Sweden and UAE.</p>
+    </div>
+    <div class="card b">
+      <span class="ic">🎵</span>
+      <h3>Music Royalties — NFTs</h3>
+      <p>Artists encode royalty splits in a smart contract. Every resale triggers automatic payment to every collaborator — forever. No label, no accountant, no delay. Direct artist-to-fan monetisation.</p>
+    </div>
+    <div class="card g">
+      <span class="ic">💱</span>
+      <h3>Cross-Border Payments</h3>
+      <p>Ripple and Stellar settle international transfers in seconds at 60% lower cost than SWIFT. Transformative for remittances to developing countries where fees currently consume 7–10% of value sent.</p>
+    </div>
+  </div>
+  <p class="src">Sources: Etherisc (2023); Tapscott & Tapscott (2016). <em>Blockchain Revolution.</em>; Ripple (2023); BIS Working Paper #880 (2021).</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  08  FUTURE APPLICATIONS — SUPPLY CHAIN,
+      HEALTHCARE & REAL ESTATE
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s4">IV · Future Applications</div>
+  <div class="badge">08 / 13</div>
+  <div class="label">Section IV · Future Commercial Applications — 5–10 Year Horizon</div>
+  <h2>Supply Chain, Healthcare & Real Estate</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="grid c3" style="max-width:960px;margin-top:10px;">
+    <div class="ind sc">
+      <div class="ilbl">🚢 Logistics</div>
+      <h3>Automated Global Customs</h3>
+      <p>Smart contracts clear shipments at borders automatically when records meet import rules — eliminating weeks of paperwork across 94+ countries. Maersk + IBM proved the model works technically.</p>
+    </div>
+    <div class="ind sc">
+      <div class="ilbl">✈️ Aerospace</div>
+      <h3>Zero Counterfeit Aircraft Parts</h3>
+      <p>Boeing & Honeywell building registries where every part's full history — manufacture, maintenance, inspection — travels with it on-chain. Counterfeit parts that cause fatalities become structurally impossible.</p>
+    </div>
+    <div class="ind sc">
+      <div class="ilbl">🌿 Consumer Brands</div>
+      <h3>Scan-to-Farm Transparency</h3>
+      <p>Scan a QR code on any product and trace it to the specific farm, factory, ship manifest, and customs entry — all on-chain. Patagonia and REI are already piloting consumer-facing provenance tools.</p>
+    </div>
+    <div class="ind hc">
+      <div class="ilbl">🏥 Patient Care</div>
+      <h3>Lifelong Portable Health Records</h3>
+      <p>One blockchain identity follows a patient for life — accessible by any authorised provider globally in any emergency. Estimated to save $100B+ annually in the US from redundant testing alone.</p>
+    </div>
+    <div class="ind hc">
+      <div class="ilbl">🧬 Genomics</div>
+      <h3>Own Your DNA</h3>
+      <p>Nebula Genomics lets individuals sequence their genome on-chain and license it to researchers for compensation — retaining full ownership. Transformative for rare disease research.</p>
+    </div>
+    <div class="ind re">
+      <div class="ilbl">🏗️ Real Estate</div>
+      <h3>Fractional Property Ownership</h3>
+      <p>A €10M building divided into 10,000 digital tokens — tradeable 24/7 by anyone. RealT operates this in the US today. Investment classes once reserved for institutions open to everyone.</p>
+    </div>
+  </div>
+  <p class="src">Sources: Deloitte Health (2022); Maersk TradeLens Report (2022); Honeywell GoDirect Trade; Nebula Genomics; RealT.com; WHO Counterfeit Medicines Report.</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  09  FUTURE APPLICATIONS — GOVERNMENT,
+      ENERGY & AI
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s4">IV · Future Applications</div>
+  <div class="badge">09 / 13</div>
+  <div class="label">Section IV · Future Commercial Applications — Continued</div>
+  <h2>Government, Energy & Artificial Intelligence</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="grid c3" style="max-width:960px;margin-top:10px;">
+    <div class="ind gov">
+      <div class="ilbl">📜 Land Rights</div>
+      <h3>Property Rights for 70% of the World</h3>
+      <p>World Bank estimates 70% of people lack formal land title. Without it, no mortgage, no credit, no legal recourse. Blockchain registries in Rwanda, Ghana & Honduras are giving millions their first legally recognised rights.</p>
+    </div>
+    <div class="ind gov">
+      <div class="ilbl">🪪 Digital Identity</div>
+      <h3>Universal Cryptographic ID</h3>
+      <p>Microsoft ION (built on Bitcoin) allows one cryptographic key to authenticate a person globally — no central database to hack. Ends billions in identity fraud annually. You own your identity.</p>
+    </div>
+    <div class="ind gov">
+      <div class="ilbl">💱 Trade Finance</div>
+      <h3>Killing the Paper Letter of Credit</h3>
+      <p>80% of global trade ($18 trillion) still runs on 19th-century paper L/Cs. Contour (HSBC, Citi, BNP) processes these on-chain, cutting 10 days to 24 hours.</p>
+    </div>
+    <div class="ind en">
+      <div class="ilbl">⚡ Peer-to-Peer Energy</div>
+      <h3>Your Solar Panels as a Business</h3>
+      <p>Brooklyn Microgrid is live: households sell surplus solar power directly to neighbours via smart contracts — no utility intermediary. Power Ledger runs this across Australia and Asia. Scales to a distributed energy internet.</p>
+    </div>
+    <div class="ind en">
+      <div class="ilbl">🌱 Carbon Markets</div>
+      <h3>Ending Carbon Credit Fraud</h3>
+      <p>The voluntary carbon market is estimated 30–40% fraudulent. Blockchain tokenises each credit uniquely — real-time project verification, double-selling structurally impossible. Verra and Gold Standard are building this.</p>
+    </div>
+    <div class="ind ai">
+      <div class="ilbl">🤖 AI + Blockchain</div>
+      <h3>Verifying What Is Real</h3>
+      <p>As deepfakes proliferate, blockchain provides content provenance — an immutable certificate of origin for every piece of media. Adobe, BBC & Microsoft's Content Authenticity Initiative is building this standard now.</p>
+    </div>
+  </div>
+  <p class="src">Sources: World Bank Land Admin Report; Microsoft ION docs; Contour Network; Power Ledger (2022); Content Authenticity Initiative (Adobe 2023); BIS Trade Finance Report.</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  10  THEOLOGICAL — TRUTH, JUSTICE & POWER
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s5">V · Theological</div>
+  <div class="badge">10 / 13</div>
+  <div class="label">Section V · Theological Implications</div>
+  <h2>Truth, Justice & the Question of Power</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="verse" style="margin-bottom:11px;">
+    <p>"And you will know the truth, and the truth will set you free." &nbsp;|&nbsp; "Do not have two differing weights in your bag." &nbsp;|&nbsp; "You cannot serve both God and money."</p>
+    <span class="vref">— John 8:32 &nbsp;|&nbsp; Deuteronomy 25:13 &nbsp;|&nbsp; Matthew 6:24</span>
+  </div>
+
+  <div class="grid c3" style="max-width:960px;">
+    <div class="card pu">
+      <span class="ic">⚖️</span>
+      <h3>An Incorruptible Witness</h3>
+      <p>Scripture demands honest weights and measures (Deut. 25). Blockchain doesn't ask for honesty — it enforces it architecturally. No record can be falsified by any power after the fact. Dishonesty is structurally impossible.</p>
+    </div>
+    <div class="card g">
+      <span class="ic">🌍</span>
+      <h3>Justice for the Excluded</h3>
+      <p>1.4 billion people are unbanked — locked out of the global financial system. Proverbs 31:8 calls us to speak up for those being crushed. Blockchain enables a smartphone to replace a bank branch. Financial inclusion at scale.</p>
+    </div>
+    <div class="card pu">
+      <span class="ic">⚠️</span>
+      <h3>The Risk of Techno-Idolatry</h3>
+      <p>When people say "code is law," they make a theological claim — that a human system is incorruptible. Jacques Ellul warned technology tends to demand the absolute trust that belongs only to God. Matthew 6:24: you cannot serve two masters.</p>
+    </div>
+  </div>
+  <p class="src">Sources: World Bank Findex (2021); Ellul, J. (1964). <em>The Technological Society.</em>; Groody, D. (2007). <em>Globalization, Spirituality and Justice.</em> Orbis.</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  11  THEOLOGICAL — GLOBAL CURRENCY & DIGNITY
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag s5">V · Theological</div>
+  <div class="badge">11 / 13</div>
+  <div class="label">Section V · Theological Implications</div>
+  <h2>One World Currency, Dignity & Surveillance</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <div class="verse" style="margin-bottom:11px;">
+    <p>"It forced all people… so that they could not buy or sell unless they had the mark." &nbsp;|&nbsp; "Where the Spirit of the Lord is, there is freedom."</p>
+    <span class="vref">— Revelation 13:16–17 &nbsp;|&nbsp; 2 Corinthians 3:17</span>
+  </div>
+
+  <div class="grid c3" style="max-width:960px;">
+    <div class="card r">
+      <span class="ic">🌍</span>
+      <h3>One World Currency Risk</h3>
+      <p>A single programmable global currency controlled by one institution is technically feasible today. The BIS is already planning this architecture. Revelation 13 describes precisely this — one authority deciding who can buy and sell. This is no longer prophecy-as-metaphor. It is an engineering decision.</p>
+    </div>
+    <div class="card g">
+      <span class="ic">👤</span>
+      <h3>Self-Sovereign Identity</h3>
+      <p>Blockchain enables individuals to own their digital identity — a wallet only they control. Genesis 1:27 declares personhood is not property. Systems like Microsoft ION and Sovrin embody this: you own yourself. No corporation, no state holds your identity.</p>
+    </div>
+    <div class="card pu">
+      <span class="ic">🔍</span>
+      <h3>Surveillance vs. Freedom</h3>
+      <p>State CBDCs could enable total economic surveillance — every transaction tracked, every purchase potentially restricted. China's social credit system already does this nationally. 2 Cor. 3:17 declares freedom is inseparable from God's Spirit. Same technology, opposite moral outcomes. Governance is everything.</p>
+    </div>
+  </div>
+  <p class="src">Sources: BIS Annual Economic Report (2023); Allen, C. (2016). <em>The Path to Self-Sovereign Identity.</em>; Vallor, S. (2016). <em>Technology and the Virtues.</em> Oxford.; Harari, Y.N. (2018). <em>21 Lessons for the 21st Century.</em></p>
+</div>
+
+<!-- ══════════════════════════════════════════
+  12  CONCLUSION
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="sec-tag sc">Conclusion</div>
+  <div class="badge">12 / 13</div>
+  <div class="label">Conclusion</div>
+  <h2>A Technology Built on Trust</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+
+  <p class="sub" style="margin-bottom:14px;">Blockchain is not a currency. It is <strong>infrastructure for trust</strong> — already reshaping every industry that depends on verifying truth.</p>
+
+  <div class="flow" style="margin-bottom:13px;">
+    <div class="fbox"><h3>🏥 Save Lives</h3><p>Real-time records, verified drugs, clinical integrity</p></div>
+    <div class="farrow">·</div>
+    <div class="fbox g"><h3>📦 Cut Waste</h3><p>Instant provenance, automated customs, zero fraud</p></div>
+    <div class="farrow">·</div>
+    <div class="fbox"><h3>🏛️ Empower People</h3><p>Land rights, identity, inclusive finance</p></div>
+    <div class="farrow">·</div>
+    <div class="fbox g"><h3>🌱 Build Trust</h3><p>Immutable records, transparent governance</p></div>
+  </div>
+
+  <div class="grid c3" style="max-width:860px;margin-bottom:12px;">
+    <div class="card b"><span class="ic">🔗</span><h3>Founded on Truth</h3><p>Immutable records that cannot be manipulated by any single authority — anywhere, ever.</p></div>
+    <div class="card g"><span class="ic">⚖️</span><h3>In Service of Justice</h3><p>Greatest potential lies in serving the 1.4 billion excluded by existing systems.</p></div>
+    <div class="card b"><span class="ic">🙏</span><h3>Guided by Wisdom</h3><p>Technology is a tool. Its virtue depends entirely on those who design and wield it.</p></div>
+  </div>
+
+  <div class="verse">
+    <p>"Trust in the Lord with all your heart, and do not lean on your own understanding."</p>
+    <span class="vref">— Proverbs 3:5</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  13  REFERENCES
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="badge">13 / 13</div>
+  <div class="label">References & Further Reading</div>
+  <h2>Research & Sources</h2>
+  <div class="orn"><div class="orn-l"></div><span class="orn-d">✦</span><div class="orn-l r"></div></div>
+  <div class="rlist" style="margin-top:7px;">
+    <div class="ritem">
+      <span class="rtype">WHITEPAPER</span>
+      <div class="rct"><h3>Nakamoto, S. (2008). Bitcoin: A Peer-to-Peer Electronic Cash System. bitcoin.org/bitcoin.pdf</h3><p>The foundational 9-page document — free and publicly available.</p></div>
+    </div>
+    <div class="ritem g">
+      <span class="rtype g">BOOK</span>
+      <div class="rct"><h3>Antonopoulos, A. (2017). Mastering Bitcoin (2nd ed.). O'Reilly. &nbsp;|&nbsp; Tapscott, D. & Tapscott, A. (2016). Blockchain Revolution. Portfolio/Penguin.</h3><p>Best technical guide + best commercial overview of blockchain applications.</p></div>
+    </div>
+    <div class="ritem">
+      <span class="rtype">INDUSTRY</span>
+      <div class="rct"><h3>IBM Food Trust (2020) · JPMorgan Onyx (2023) · MediLedger Network · Contour Network · Power Ledger Annual Report (2022) · Content Authenticity Initiative — Adobe (2023)</h3><p>Primary sources for all commercial application claims.</p></div>
+    </div>
+    <div class="ritem g">
+      <span class="rtype g">DATA</span>
+      <div class="rct"><h3>World Bank Global Findex Database (2021) · MarketsandMarkets Blockchain Report (2023) · BIS CBDC Tracker (2024) · BIS Annual Economic Report (2023)</h3><p>Financial inclusion statistics, market size, and CBDC adoption data.</p></div>
+    </div>
+    <div class="ritem">
+      <span class="rtype">THEOLOGY</span>
+      <div class="rct"><h3>Ellul, J. (1964). The Technological Society. Vintage. &nbsp;|&nbsp; Vallor, S. (2016). Technology and the Virtues. Oxford. &nbsp;|&nbsp; Groody, D. (2007). Globalization, Spirituality and Justice. Orbis. &nbsp;|&nbsp; Harari, Y.N. (2018). 21 Lessons for the 21st Century.</h3><p>Theological and philosophical frameworks for evaluating technology's moral dimensions.</p></div>
+    </div>
+    <div class="ritem g">
+      <span class="rtype g">ACADEMIC</span>
+      <div class="rct"><h3>Narayanan et al. (2016). Bitcoin and Cryptocurrency Technologies. Princeton University Press.</h3><p>Best academic treatment of blockchain mechanics. Free at bitcoinbook.cs.princeton.edu</p></div>
+    </div>
+    <div class="ritem">
+      <span class="rtype">VIDEO</span>
+      <div class="rct"><h3>Lisk. "Blockchain — Simply Explained." YouTube, 2:37. youtube.com/watch?v=yubzJw0uiE4</h3><p>Beginner-friendly visual explainer used in Section II of this presentation.</p></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<div id="nav">
+  <button id="pb" onclick="go(-1)" disabled>◀ PREV</button>
+  <span id="ctr">1 / 13</span>
+  <button id="nb" onclick="go(1)">NEXT ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let cur = 0;
+function show(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(n, total - 1));
+  slides[cur].classList.add('active');
+  document.getElementById('ctr').textContent = (cur+1)+' / '+total;
+  document.getElementById('pb').disabled = cur === 0;
+  document.getElementById('nb').disabled = cur === total - 1;
+  document.getElementById('pbar').style.width = ((cur+1)/total*100)+'%';
+}
+function go(d) { show(cur + d); }
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ') go(1);
+  if (e.key==='ArrowLeft' ||e.key==='ArrowUp')                go(-1);
+});
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+document.addEventListener('touchend',   e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+show(0);
+</script>
+</body>
+</html>
